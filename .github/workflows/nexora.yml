@@ -2,12 +2,13 @@ name: NEXORA Android Build
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -16,7 +17,7 @@ jobs:
         run: |
           set -e
           ARCHIVE="NEXORA-1.0-Android-Project.zip"
-          test -f "$ARCHIVE" || { echo "Missing $ARCHIVE in repository root"; exit 1; }
+          test -f "$ARCHIVE"
           mkdir -p /tmp/nexora
           unzip -q "$ARCHIVE" -d /tmp/nexora
           cp -a /tmp/nexora/NEXORA-1.0/. .
@@ -29,6 +30,9 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses || true
 
       - name: Install Android platform
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
